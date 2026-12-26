@@ -1,4 +1,4 @@
 interface:
   display_name: "从代码生成业务文档"
   short_description: "按功能整理中文业务手册，核实上下游与字段赋值，检查知识库切片"
-  default_prompt: "使用 $code-to-business-docs 从当前仓库生成中文功能手册，每个功能一篇，包含上下游关系图、对应正文和字段释义。"
+  default_prompt: "使用 $code-to-docs 从当前仓库生成中文功能手册，每个功能一篇，包含上下游关系图、对应正文和字段释义。"
