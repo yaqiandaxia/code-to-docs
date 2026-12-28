@@ -61,6 +61,20 @@ test('指定小节范围必须完整覆盖该节且通过检查时只能代表�
     rmSync(folder,{recursive:true,force:true});
   }
 });
+test('指定字段范围只验收清单中列明的字段列',()=>{
+  const spec=JSON.parse(readFileSync(root+'references/example.json','utf8'));
+  spec.fieldScope={mode:'指定字段',columns:[{tableSection:'领书申请明细｜册数',column:'approved_count'}],reason:'本次只核对审批数量及其生成条件'};
+  spec.fieldRules=spec.fieldRules.filter(row=>row.column==='approved_count');
+  const folder=mkdtempSync(join(tmpdir(),'code-to-docs-columns-'));
+  const file=join(folder,'selected-column.json');
+  writeFileSync(file,JSON.stringify(spec));
+  try{
+    const result=run(['--profile','general','--spec',file]);
+    assert.equal(result.status,0,result.stdout+result.stderr);
+  }finally{
+    rmSync(folder,{recursive:true,force:true});
+  }
+});
 test('平台标题不被当作英文正文',()=>{
   assert.deepEqual(audit(sample.replace('# 领书申请单','<title>领书申请单</title>')).issues,[]);
 });

@@ -28,9 +28,24 @@ export function validateFieldRules(spec) {
     throw Error('字段规则清单 fieldRules 不能为空');
   }
   const scope = spec.fieldScope;
-  if (!scope || !['全篇', '指定小节'].includes(scope.mode)) throw Error('必须声明 fieldScope.mode 为“全篇”或“指定小节”');
+  if (!scope || !['全篇', '指定小节', '指定字段'].includes(scope.mode)) throw Error('必须声明 fieldScope.mode 为“全篇”“指定小节”或“指定字段”');
   if (scope.mode === '指定小节' && (!Array.isArray(scope.fieldSections) || !scope.fieldSections.length || typeof scope.reason !== 'string' || !scope.reason.trim())) {
     throw Error('指定小节验收必须列明 fieldSections 和 scope.reason');
+  }
+  if (scope.mode === '指定字段' && (!Array.isArray(scope.columns) || !scope.columns.length || typeof scope.reason !== 'string' || !scope.reason.trim())) {
+    throw Error('指定字段验收必须列明 columns 和 scope.reason');
+  }
+  if (scope.mode === '指定字段') {
+    const scoped = new Set();
+    for (const item of scope.columns) {
+      if (typeof item?.tableSection !== 'string' || !item.tableSection.trim() ||
+          typeof item?.column !== 'string' || !/^[A-Za-z_][A-Za-z_0-9]{0,63}$/u.test(item.column)) {
+        throw Error('fieldScope.columns 中每项必须包含有效 tableSection 和 column');
+      }
+      const key = JSON.stringify([item.tableSection, item.column]);
+      if (scoped.has(key)) throw Error(`fieldScope.columns 存在重复列：${item.tableSection}｜${item.column}`);
+      scoped.add(key);
+    }
   }
   const required = [
     'field', 'column', 'tableSection', 'section', 'entry', 'mode', 'source', 'timing', 'assignment',
@@ -63,6 +78,9 @@ export function validateFieldRules(spec) {
     if (row.status === '待核实') throw Error(`字段 ${row.field} 仍待核实，不能通过验收`);
     if (scope.mode === '指定小节' && row.column !== '不适用' && !scope.fieldSections.includes(row.tableSection)) {
       throw Error(`字段 ${row.field} 位于验收范围之外：${row.tableSection}`);
+    }
+    if (scope.mode === '指定字段' && row.column !== '不适用' && !scope.columns.some(item => item.tableSection === row.tableSection && item.column === row.column)) {
+      throw Error(`字段 ${row.field} 位于指定字段范围之外：${row.tableSection}｜${row.column}`);
     }
     const key = JSON.stringify([row.field, row.column, row.entry]);
     if (seen.has(key)) throw Error(`字段规则重复：${row.field}｜${row.entry}`);

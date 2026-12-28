@@ -88,19 +88,32 @@ function inspectFieldRules(spec, result) {
   const issues = [];
   const rules = validateFieldRules(spec);
   const scope = spec.fieldScope;
-  const fieldSections = scope.mode === '全篇' ? [...result.fieldColumnsBySection.keys()] : scope.fieldSections;
+  const fieldSections = scope.mode === '全篇' ? [...result.fieldColumnsBySection.keys()] :
+    scope.mode === '指定小节' ? scope.fieldSections : [...new Set(scope.columns.map(item => item.tableSection))];
   const declared = new Set(rules.filter(row => row.column !== '不适用').map(row => `${row.tableSection}\u0000${row.column}`));
-  for (const fieldSection of fieldSections) {
-    const actual = result.fieldColumnsBySection.get(fieldSection);
-    if (!result.headings.includes(fieldSection) || !actual?.size) {
-      issues.push(`字段验收小节不存在或没有字段列：${fieldSection}`);
-      continue;
+  if (scope.mode === '指定字段') {
+    for (const item of scope.columns) {
+      const actual = result.fieldColumnsBySection.get(item.tableSection);
+      if (!result.headings.includes(item.tableSection) || !actual?.has(item.column)) {
+        issues.push(`指定验收字段不存在：${item.tableSection}｜${item.column}`);
+      }
+      if (!declared.has(`${item.tableSection}\u0000${item.column}`)) {
+        issues.push(`指定字段 ${item.column} 没有 fieldRules 赋值记录：${item.tableSection}`);
+      }
     }
-    for (const column of actual) {
-      if (!declared.has(`${fieldSection}\u0000${column}`)) issues.push(`字段列 ${column}（${fieldSection}）没有 fieldRules 赋值记录`);
-    }
-    for (const row of rules.filter(row => row.column !== '不适用' && row.tableSection === fieldSection)) {
-      if (!actual.has(row.column)) issues.push(`fieldRules 中的列 ${row.column} 未出现在字段表：${fieldSection}`);
+  } else {
+    for (const fieldSection of fieldSections) {
+      const actual = result.fieldColumnsBySection.get(fieldSection);
+      if (!result.headings.includes(fieldSection) || !actual?.size) {
+        issues.push(`字段验收小节不存在或没有字段列：${fieldSection}`);
+        continue;
+      }
+      for (const column of actual) {
+        if (!declared.has(`${fieldSection}\u0000${column}`)) issues.push(`字段列 ${column}（${fieldSection}）没有 fieldRules 赋值记录`);
+      }
+      for (const row of rules.filter(row => row.column !== '不适用' && row.tableSection === fieldSection)) {
+        if (!actual.has(row.column)) issues.push(`fieldRules 中的列 ${row.column} 未出现在字段表：${fieldSection}`);
+      }
     }
   }
   for (const row of rules) {

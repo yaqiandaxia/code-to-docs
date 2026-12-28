@@ -6,7 +6,7 @@
 
 [《中文业务手册受控写作标准》CZH-001 1.0](references/controlled-chinese.md) 是本技能的项目内部标准，配有[受控句式及正反例](references/examples.md)、[术语与事件底稿](assets/fact-register.md)和[星界入库格式](references/ontology-profile.md)。新编、更新及只读核查均使用同一套编号。生成时沿用读者熟悉的自然中文，核查时用条款号定位问题。
 
-从技能目录执行 `node --test tests/controlled.test.mjs` 验证预检工具。单篇手册运行 `node scripts/check_docs.mjs 路径 --profile general --spec 本篇清单.json`，对星界解析文本使用 `--profile ontology --spec 本篇清单.json`。首次生成的清单需全篇覆盖字段；增量更新需列出受影响的字段表小节和范围原因。清单必须包含每个字段的入口、来源、赋值或公式、边界、证据和正文陈述。字段表列名没有规则、计算公式缺失、规则未写入正文或存在待核实项时，预检失败。批量目录检查只做结构预检。旧的无参数模式保持原有检查。没有 Node.js 时按 F01–F07 逐项核查即可。
+从技能目录执行 `node --test tests/controlled.test.mjs` 验证预检工具。单篇手册运行 `node scripts/check_docs.mjs 路径 --profile general --spec 本篇清单.json`，对星界解析文本使用 `--profile ontology --spec 本篇清单.json`。首次生成的清单需全篇覆盖字段；增量更新可列出完整字段表小节，或列出本次核对的具体列名，并写清范围原因。范围内每个字段需包含入口、来源、赋值或公式、边界、证据和正文陈述。字段表列名没有规则、计算公式缺失、规则未写入正文或存在待核实项时，预检失败。批量目录检查只做结构预检。旧的无参数模式保持原有检查。没有 Node.js 时按 F01–F07 逐项核查即可。
 
 ## 在 Agent 中使用
 

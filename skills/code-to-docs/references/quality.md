@@ -4,7 +4,7 @@
 
 写作或更新时按目标加 `--profile general` 或 `--profile ontology`。无配置参数时保留旧版行为。只读核查按规则人工核对，不运行会写文件的命令。人工复核提示含行号、条款号，不改变退出码。结构问题或旧版待核对项仍返回非零。表格预检检查附录推荐格式，不保证所有平台格式兼容。
 
-单篇成稿和增量更新的验收必须附 `--spec` 字段规则清单。`--profile general` 与 `--profile ontology` 都会要求清单含有非空 `fieldRules`，并声明 `fieldScope`。首次生成使用 `fieldScope.mode = "全篇"`。有明确边界的增量更新使用 `fieldScope.mode = "指定小节"`，列出受影响的字段表小节和范围原因；不得把指定小节验收写成整篇字段验收。
+单篇成稿和增量更新的验收必须附 `--spec` 字段规则清单。`--profile general` 与 `--profile ontology` 都会要求清单含有非空 `fieldRules`，并声明 `fieldScope`。首次生成使用 `fieldScope.mode = "全篇"`。增量更新可用 `fieldScope.mode = "指定小节"` 列出受影响的完整字段表小节，或用 `fieldScope.mode = "指定字段"` 逐项列出 `tableSection` 和 `column`。两种增量范围都要填写 `reason`；不得把局部验收写成整篇字段验收。
 
 每条规则记录字段名、列名或“不适用”、字段表小节、正文小节、入口、来源、赋值时点、赋值方式、公式或“不适用”、单位、精度与舍入、空零值、覆盖与清空、使用方、源码证据、验收状态和对应正文陈述。清单把字段映射、规则和可见正文连在一起。
 
