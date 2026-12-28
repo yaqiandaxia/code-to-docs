@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="387" viewBox="0 0 1280 387" font-family="sans-serif"><rect width="100%" height="100%" fill="#edf3f6"/><text x="36" y="60" font-size="36" fill="#193e50">领书申请单</text>
+<text x="36" y="114" font-size="24" fill="#193e50">关系</text>
+<text x="235" y="114" font-size="24" fill="#193e50">关联对象</text>
+<text x="665" y="114" font-size="24" fill="#193e50">触发条件与处理结果</text>
+<rect x="16" y="135" width="1250" height="72" rx="10" fill="white"/>
+<text x="36" y="179" font-size="24" fill="#193e50">来源</text>
+<text x="150" y="179" font-size="24" fill="#193e50">←</text>
+<text x="235" y="179" font-size="24" fill="#193e50">员工申领</text>
+<text x="665" y="180" font-size="24" fill="#193e50">按书目登记需求</text>
+<rect x="16" y="219" width="1250" height="72" rx="10" fill="white"/>
+<text x="36" y="263" font-size="24" fill="#193e50">生成</text>
+<text x="150" y="263" font-size="24" fill="#193e50">→</text>
+<text x="235" y="263" font-size="24" fill="#193e50">领书单</text>
+<text x="665" y="264" font-size="24" fill="#193e50">审批通过且有获批明细才建单</text>
+<rect x="16" y="303" width="1250" height="72" rx="10" fill="white"/>
+<text x="36" y="347" font-size="24" fill="#193e50">回写</text>
+<text x="150" y="347" font-size="24" fill="#193e50">→</text>
+<text x="235" y="347" font-size="24" fill="#193e50">原申请明细</text>
+<text x="665" y="348" font-size="24" fill="#193e50">按实际领取册数累计</text></svg>

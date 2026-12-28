@@ -22,3 +22,51 @@ export function loadManifest(path) {
   }
   return spec;
 }
+
+export function validateFieldRules(spec) {
+  if (!Array.isArray(spec?.fieldRules) || !spec.fieldRules.length) {
+    throw Error('字段规则清单 fieldRules 不能为空');
+  }
+  const scope = spec.fieldScope;
+  if (!scope || !['全篇', '指定小节'].includes(scope.mode)) throw Error('必须声明 fieldScope.mode 为“全篇”或“指定小节”');
+  if (scope.mode === '指定小节' && (!Array.isArray(scope.fieldSections) || !scope.fieldSections.length || typeof scope.reason !== 'string' || !scope.reason.trim())) {
+    throw Error('指定小节验收必须列明 fieldSections 和 scope.reason');
+  }
+  const required = [
+    'field', 'column', 'tableSection', 'section', 'entry', 'mode', 'source', 'timing', 'assignment',
+    'formula', 'computed', 'unit', 'precision', 'nullZero', 'overwriteClear',
+    'consumer', 'evidence', 'status', 'statement'
+  ];
+  const seen = new Set();
+  for (const row of spec.fieldRules) {
+    for (const key of required) {
+      if (key === 'computed') {
+        if (typeof row?.computed !== 'boolean') throw Error(`字段规则 ${row?.field || '未命名字段'} 缺少 computed 布尔值`);
+      } else if (typeof row?.[key] !== 'string' || !row[key].trim()) {
+        throw Error(`字段规则 ${row?.field || '未命名字段'} 缺少 ${key}`);
+      }
+    }
+    if (row.column !== '不适用' && !/^[A-Za-z_][A-Za-z_0-9]{0,63}$/u.test(row.column)) {
+      throw Error(`字段规则 ${row.field} 的列名无效`);
+    }
+    if (row.column !== '不适用' && (!row.tableSection.trim() || row.tableSection === '不适用')) {
+      throw Error(`字段 ${row.field} 必须关联真实字段表小节`);
+    }
+    if (row.computed && (row.formula === '不适用' || !/[=+×÷*/-]/u.test(row.formula))) {
+      throw Error(`计算字段 ${row.field} 必须写出运算式`);
+    }
+    if (!row.computed && row.formula !== '不适用') throw Error(`非计算字段 ${row.field} 须将公式标为“不适用”`);
+    if (!['已核实', '范围受限', '待核实'].includes(row.status)) throw Error(`字段 ${row.field} 的验收状态无效`);
+    if (row.status === '范围受限' && (typeof row.boundary !== 'string' || !row.boundary.trim())) {
+      throw Error(`范围受限字段 ${row.field} 必须说明边界`);
+    }
+    if (row.status === '待核实') throw Error(`字段 ${row.field} 仍待核实，不能通过验收`);
+    if (scope.mode === '指定小节' && row.column !== '不适用' && !scope.fieldSections.includes(row.tableSection)) {
+      throw Error(`字段 ${row.field} 位于验收范围之外：${row.tableSection}`);
+    }
+    const key = JSON.stringify([row.field, row.column, row.entry]);
+    if (seen.has(key)) throw Error(`字段规则重复：${row.field}｜${row.entry}`);
+    seen.add(key);
+  }
+  return spec.fieldRules;
+}
